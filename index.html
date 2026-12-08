@@ -104,8 +104,8 @@
                 background-color: rgba(220, 38, 38, 0.85);
             }
             50% {
-                box-shadow: inset 0 0 24px 8px rgba(255, 50, 50, 1), 0 0 22px rgba(239, 68, 68, 1);
-                background-color: rgba(185, 28, 28, 0.95);
+                box-shadow: inset 0 0 26px 9px rgba(255, 65, 65, 1), 0 0 24px rgba(239, 68, 68, 1);
+                background-color: rgba(185, 28, 28, 0.96);
             }
             100% {
                 box-shadow: inset 0 0 14px 4px rgba(239, 68, 68, 0.95), 0 0 12px rgba(220, 38, 38, 0.8);
@@ -113,9 +113,89 @@
             }
         }
 
+        /* Kungen skakar fysiskt vid schack */
+        @keyframes kingShake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1.04); }
+            15% { transform: translate(-4px, -1px) rotate(-7deg) scale(1.07); }
+            30% { transform: translate(4px, 1px) rotate(7deg) scale(1.07); }
+            45% { transform: translate(-3.5px, 1px) rotate(-5deg) scale(1.06); }
+            60% { transform: translate(3.5px, -1px) rotate(5deg) scale(1.06); }
+            75% { transform: translate(-2px, 0) rotate(-3deg) scale(1.05); }
+            90% { transform: translate(2px, 0) rotate(3deg) scale(1.05); }
+        }
+
+        /* Dramatisk schackmatt-animation: kungen skakar kraftigt och välter */
+        @keyframes kingCheckmateFall {
+            0% { transform: translate(0, 0) rotate(0deg) scale(1.08); }
+            10% { transform: translate(-5px, -2px) rotate(-10deg) scale(1.12); }
+            20% { transform: translate(5px, 2px) rotate(10deg) scale(1.12); }
+            30% { transform: translate(-4px, 0) rotate(-8deg) scale(1.1); }
+            40% { transform: translate(4px, 0) rotate(8deg) scale(1.1); }
+            60% { transform: translate(2px, 3px) rotate(35deg) scale(1.02); }
+            100% { transform: translate(4px, 6px) rotate(78deg) scale(0.95); filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.95)); }
+        }
+
+        @keyframes checkmateShockwave {
+            0% {
+                box-shadow: inset 0 0 0 0 rgba(255, 255, 255, 0.9), 0 0 0 0 rgba(239, 68, 68, 0.95);
+                background-color: rgba(239, 68, 68, 1);
+            }
+            40% {
+                box-shadow: inset 0 0 28px 10px rgba(254, 202, 202, 0.95), 0 0 34px 14px rgba(220, 38, 38, 0.85);
+                background-color: rgba(153, 27, 27, 0.98);
+            }
+            100% {
+                box-shadow: inset 0 0 20px 6px rgba(239, 68, 68, 0.9), 0 0 18px 4px rgba(185, 28, 28, 0.8);
+                background-color: rgba(127, 29, 29, 0.96);
+            }
+        }
+
         .square.in-check {
-            animation: kingCheckPulse 1.4s infinite ease-in-out;
+            animation: kingCheckPulse 1.3s infinite ease-in-out;
             z-index: 2;
+        }
+
+        .square.in-check .piece-svg {
+            animation: kingShake 0.65s infinite ease-in-out;
+            filter: drop-shadow(0 0 8px rgba(255, 230, 230, 0.85)) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6));
+        }
+
+        .square.in-checkmate {
+            animation: checkmateShockwave 1.1s ease-out forwards;
+            z-index: 3;
+        }
+
+        .square.in-checkmate .piece-svg {
+            animation: kingCheckmateFall 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            transform-origin: 55% 75%;
+        }
+
+        /* Förhandsgranskningsläge (Preview move) */
+        .square.preview-from {
+            box-shadow: inset 0 0 0 3px rgba(56, 189, 248, 0.85);
+            background-color: rgba(56, 189, 248, 0.22) !important;
+        }
+
+        .square.preview-to {
+            box-shadow: inset 0 0 0 4px rgba(16, 185, 129, 0.95), 0 0 14px rgba(16, 185, 129, 0.55);
+            background-color: rgba(16, 185, 129, 0.28) !important;
+            z-index: 5;
+        }
+
+        @keyframes ghostFloat {
+            0%, 100% { transform: translateY(-2px) scale(1.03); }
+            50% { transform: translateY(-5px) scale(1.06); }
+        }
+
+        .piece-svg.ghost-preview {
+            opacity: 0.78;
+            animation: ghostFloat 1.4s infinite ease-in-out;
+            filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.85));
+        }
+
+        .piece-svg.ghost-origin {
+            opacity: 0.28;
+            filter: grayscale(0.6);
         }
 
         /* Giltigt drag-indikator (prick på tom ruta) */
@@ -245,15 +325,16 @@
 
     <!-- Toppnavigering / Header -->
     <header class="w-full max-w-6xl flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-gray-800">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-amber-600/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shadow-lg">
+        <!-- Hemlig Godmode-trigger: klicka/tappa på Schack-logotypen eller tryck 'Ö' -->
+        <div id="secretGodmodeHeaderTrigger" class="flex items-center gap-3 cursor-pointer group" title="Schack">
+            <div class="w-10 h-10 rounded-xl bg-amber-600/20 border border-amber-500/40 group-active:scale-95 transition-transform flex items-center justify-center text-amber-400 shadow-lg">
                 <!-- Krona/Springare Ikon -->
                 <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M19 22H5v-2h14v2M17.16 8.26A4.96 4.96 0 0 0 18 5.5C18 3.57 16.43 2 14.5 2c-1.31 0-2.45.73-3.05 1.8-.34-.18-.72-.3-1.13-.3-1.38 0-2.5 1.12-2.5 2.5 0 .35.08.68.21.98C6.23 7.82 5 9.67 5 11.8c0 2.25 1.37 4.18 3.33 5l-.83 2.2h9l-.83-2.2c1.96-.82 3.33-2.75 3.33-5 0-1.34-.53-2.56-1.38-3.46l-.46-.08Z"/>
                 </svg>
             </div>
             <div>
-                <h1 class="font-serif-title text-xl sm:text-2xl font-bold tracking-wide text-amber-100">SCHACK</h1>
+                <h1 class="font-serif-title text-xl sm:text-2xl font-bold tracking-wide text-amber-100 group-active:text-amber-300 transition-colors">SCHACK</h1>
                 <p id="modeBadge" class="text-xs text-gray-400 flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
                     Lokalt spel (2 spelare)
@@ -261,9 +342,18 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-2">
-            <!-- Diskret Godmode-indikator (helt dold tills 'Ö' trycks ner) -->
-            <div id="godmodeBadge" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/50 text-amber-300 text-xs font-semibold shadow-lg shadow-amber-950/40" title="Godmode aktivt (Tryck Ö för att stänga av)">
+        <div class="flex flex-wrap items-center gap-2">
+            <!-- Toggle för Förhandsgranskningsläge / Bekräfta drag -->
+            <label for="previewModeToggle" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-gray-800/80 hover:bg-gray-700/80 border border-gray-700 cursor-pointer select-none transition" title="Förhandsgranska drag på brädet och bekräfta innan de utförs">
+                <span class="text-xs font-medium text-gray-200 whitespace-nowrap">Bekräfta drag</span>
+                <div class="relative inline-flex items-center">
+                    <input type="checkbox" id="previewModeToggle" class="sr-only peer">
+                    <div class="w-9 h-5 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                </div>
+            </label>
+
+            <!-- Diskret Godmode-indikator (helt dold tills 'Ö' eller Schack-rubriken klickas) -->
+            <div id="godmodeBadge" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/50 text-amber-300 text-xs font-semibold shadow-lg shadow-amber-950/40" title="Godmode aktivt">
                 <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
@@ -328,6 +418,35 @@
                 <svg id="godmodeOverlay" viewBox="0 0 800 800" class="hidden"></svg>
             </div>
 
+            <!-- Bekräftelse-bar för Förhandsgranskningsläge (visas när ett drag väntar på bekräftelse) -->
+            <div id="previewConfirmBar" class="hidden w-full items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-emerald-950/85 border border-emerald-500/60 shadow-lg shadow-emerald-950/40 backdrop-blur-sm">
+                <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-emerald-100">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="previewMoveLabel">Förhandsgranskar drag...</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="cancelPreviewBtn" class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 border border-gray-600 text-gray-200 text-xs font-semibold transition">
+                        Avbryt ✕
+                    </button>
+                    <button id="confirmPreviewBtn" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition">
+                        Bekräfta drag ✓
+                    </button>
+                </div>
+            </div>
+
+            <!-- Banner när man bläddrar i tidigare drag -->
+            <div id="historyReplayBar" class="hidden w-full items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-amber-950/85 border border-amber-500/60 shadow-lg backdrop-blur-sm">
+                <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-amber-100">
+                    <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span id="historyReplayLabel">Visar drag 0 av 0</span>
+                </div>
+                <button id="returnToLiveBtn" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow transition shrink-0">
+                    Återgå till aktuellt läge
+                </button>
+            </div>
+
             <!-- Nedre spelarfält (Du / Vit som standard) -->
             <div id="bottomPlayerBar" class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl bg-gray-800/70 border border-gray-700/80 transition-all">
                 <div class="flex items-center gap-2.5">
@@ -371,26 +490,39 @@
             <div id="activeRoomCard" class="hidden p-4 rounded-2xl bg-indigo-950/60 border border-indigo-500/40 shadow-xl">
                 <div class="flex items-center justify-between mb-2">
                     <span class="text-xs font-semibold uppercase tracking-wider text-indigo-300">Onlinerum</span>
-                    <span id="connectionStatusPill" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                        Väntar på vän...
-                    </span>
+                    <span id="connectionStatusPill" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">Väntar...</span>
                 </div>
-                <div class="flex items-center gap-2 mt-2">
-                    <div class="flex-1 bg-gray-900/90 border border-gray-700 rounded-xl px-3 py-2 font-mono text-sm font-bold text-amber-300 tracking-wider text-center select-all" id="displayRoomCode">
-                        ------
-                    </div>
-                    <button id="copyInviteLinkBtn" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition shrink-0">
+                <div class="flex items-center justify-between gap-2 bg-gray-950/70 p-2.5 rounded-xl border border-indigo-500/30 mb-2">
+                    <span id="displayRoomCode" class="font-mono font-bold text-sm text-white tracking-widest">------</span>
+                    <button id="copyInviteLinkBtn" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
                         Kopiera länk
                     </button>
                 </div>
-                <p id="copyFeedbackText" class="text-[11px] text-emerald-400 mt-1.5 hidden">Länk kopierad till urklipp!</p>
+                <p id="copyFeedbackText" class="text-[11px] text-emerald-400 hidden">Inbjudningslänk kopierad!</p>
             </div>
 
-            <!-- Draghistorik -->
+            <!-- Draghistorik med navigeringspilar i hörnet -->
             <div class="p-4 rounded-2xl bg-gray-800/75 border border-gray-700/80 shadow-xl flex flex-col h-56 lg:h-64">
-                <div class="flex items-center justify-between pb-2 mb-2 border-b border-gray-700/80">
-                    <span class="text-xs uppercase tracking-wider font-semibold text-gray-400">Draghistorik</span>
-                    <span id="moveCountBadge" class="text-xs text-gray-400">0 drag</span>
+                <div class="flex items-center justify-between pb-2 mb-2 border-b border-gray-700/80 gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs uppercase tracking-wider font-semibold text-gray-400">Draghistorik</span>
+                        <span id="moveCountBadge" class="text-[11px] text-gray-500 font-mono">0</span>
+                    </div>
+                    <!-- Navigeringspilar i hörnet för att bläddra i tidigare drag -->
+                    <div class="flex items-center gap-1" title="Bläddra i draghistorik (Vänster / Höger piltangent)">
+                        <button id="histFirstBtn" class="px-2 py-1 rounded-lg bg-gray-900/90 hover:bg-gray-700 disabled:opacity-35 disabled:pointer-events-none border border-gray-700 text-xs font-mono text-gray-200 transition" title="Första läget (Start)">
+                            |&lt;
+                        </button>
+                        <button id="histPrevBtn" class="px-2.5 py-1 rounded-lg bg-gray-900/90 hover:bg-gray-700 disabled:opacity-35 disabled:pointer-events-none border border-gray-700 text-xs font-mono text-gray-200 transition" title="Föregående drag">
+                            &lt;
+                        </button>
+                        <button id="histNextBtn" class="px-2.5 py-1 rounded-lg bg-gray-900/90 hover:bg-gray-700 disabled:opacity-35 disabled:pointer-events-none border border-gray-700 text-xs font-mono text-gray-200 transition" title="Nästa drag">
+                            &gt;
+                        </button>
+                        <button id="histLastBtn" class="px-2 py-1 rounded-lg bg-gray-900/90 hover:bg-gray-700 disabled:opacity-35 disabled:pointer-events-none border border-gray-700 text-xs font-mono text-gray-200 transition" title="Senaste / Aktuellt läge">
+                            &gt;|
+                        </button>
+                    </div>
                 </div>
                 <div id="moveHistoryList" class="flex-1 overflow-y-auto custom-scroll space-y-1 text-sm pr-1">
                     <div class="text-gray-500 text-xs italic text-center py-8">Inga drag gjorda än</div>
@@ -627,7 +759,19 @@
                 this.gameOver = false;
                 this.winner = null; // 'w', 'b', eller 'draw'
                 this.endReason = '';
+                // Sparar ögonblicksbilder (snapshots) för varje drag så man kan bläddra bakåt/framåt
+                this.snapshots = [this.createSnapshot()];
                 this.recordPosition();
+            }
+
+            createSnapshot() {
+                return {
+                    board: this.board.map(row => [...row]),
+                    turn: this.turn,
+                    lastMove: this.lastMove ? { from: { ...this.lastMove.from }, to: { ...this.lastMove.to } } : null,
+                    inCheckColor: this.isInCheck('w') ? 'w' : (this.isInCheck('b') ? 'b' : null),
+                    isCheckmate: this.gameOver && this.winner && this.winner !== 'draw' && this.endReason.includes('Schackmatt')
+                };
             }
 
             cloneState() {
@@ -639,50 +783,47 @@
                 };
             }
 
+            restoreState(state) {
+                this.board = state.board.map(row => [...row]);
+                this.turn = state.turn;
+                this.castling = { ...state.castling };
+                this.enPassant = state.enPassant ? { ...state.enPassant } : null;
+            }
+
+            recordPosition() {
+                const key = this.board.map(r => r.map(c => c || '.').join('')).join('/') + '_' + this.turn;
+                this.positionCounts[key] = (this.positionCounts[key] || 0) + 1;
+                return key;
+            }
+
             inBounds(r, c) {
                 return r >= 0 && r < 8 && c >= 0 && c < 8;
             }
 
-            getPieceColor(piece) {
-                return piece ? piece[0] : null;
-            }
-
-            getPieceType(piece) {
-                return piece ? piece[1] : null;
-            }
-
-            findKing(color, board = this.board) {
+            findKing(color, boardRef = this.board) {
                 const target = color + 'K';
                 for (let r = 0; r < 8; r++) {
                     for (let c = 0; c < 8; c++) {
-                        if (board[r][c] === target) return { r, c };
+                        if (boardRef[r][c] === target) return { r, c };
                     }
                 }
                 return null;
             }
 
-            // Kontrollerar om en ruta (r, c) attackeras av färgen `byColor`
-            isSquareAttacked(r, c, byColor, board = this.board) {
+            isSquareAttacked(r, c, byColor, boardRef = this.board) {
                 // 1. Bönder
                 const pawnDir = byColor === 'w' ? 1 : -1;
                 for (const dc of [-1, 1]) {
                     const pr = r + pawnDir;
                     const pc = c + dc;
-                    if (this.inBounds(pr, pc) && board[pr][pc] === byColor + 'P') {
-                        return true;
-                    }
+                    if (this.inBounds(pr, pc) && boardRef[pr][pc] === byColor + 'P') return true;
                 }
 
                 // 2. Springare
-                const knightOffsets = [
-                    [-2, -1], [-2, 1], [-1, -2], [-1, 2],
-                    [1, -2], [1, 2], [2, -1], [2, 1]
-                ];
+                const knightOffsets = [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]];
                 for (const [dr, dc] of knightOffsets) {
                     const nr = r + dr, nc = c + dc;
-                    if (this.inBounds(nr, nc) && board[nr][nc] === byColor + 'N') {
-                        return true;
-                    }
+                    if (this.inBounds(nr, nc) && boardRef[nr][nc] === byColor + 'N') return true;
                 }
 
                 // 3. Kung
@@ -690,60 +831,61 @@
                     for (let dc = -1; dc <= 1; dc++) {
                         if (dr === 0 && dc === 0) continue;
                         const kr = r + dr, kc = c + dc;
-                        if (this.inBounds(kr, kc) && board[kr][kc] === byColor + 'K') {
-                            return true;
-                        }
+                        if (this.inBounds(kr, kc) && boardRef[kr][kc] === byColor + 'K') return true;
                     }
                 }
 
-                // 4. Raka linjer (Torn & Dam)
-                const straightDirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
-                for (const [dr, dc] of straightDirs) {
-                    let nr = r + dr, nc = c + dc;
-                    while (this.inBounds(nr, nc)) {
-                        const p = board[nr][nc];
+                // 4. Torn & Dam (ortogonalt)
+                const orthoDirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+                for (const [dr, dc] of orthoDirs) {
+                    let cr = r + dr, cc = c + dc;
+                    while (this.inBounds(cr, cc)) {
+                        const p = boardRef[cr][cc];
                         if (p) {
                             if (p === byColor + 'R' || p === byColor + 'Q') return true;
                             break;
                         }
-                        nr += dr;
-                        nc += dc;
+                        cr += dr;
+                        cc += dc;
                     }
                 }
 
-                // 5. Diagonaler (Löpare & Dam)
+                // 5. Löpare & Dam (diagonalt)
                 const diagDirs = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
                 for (const [dr, dc] of diagDirs) {
-                    let nr = r + dr, nc = c + dc;
-                    while (this.inBounds(nr, nc)) {
-                        const p = board[nr][nc];
+                    let cr = r + dr, cc = c + dc;
+                    while (this.inBounds(cr, cc)) {
+                        const p = boardRef[cr][cc];
                         if (p) {
                             if (p === byColor + 'B' || p === byColor + 'Q') return true;
                             break;
                         }
-                        nr += dr;
-                        nc += dc;
+                        cr += dr;
+                        cc += dc;
                     }
                 }
 
                 return false;
             }
 
-            isInCheck(color, board = this.board) {
-                const kingPos = this.findKing(color, board);
+            isInCheck(color, boardRef = this.board) {
+                const kingPos = this.findKing(color, boardRef);
                 if (!kingPos) return false;
-                const enemy = color === 'w' ? 'b' : 'w';
-                return this.isSquareAttacked(kingPos.r, kingPos.c, enemy, board);
+                const enemyColor = color === 'w' ? 'b' : 'w';
+                return this.isSquareAttacked(kingPos.r, kingPos.c, enemyColor, boardRef);
             }
 
-            // Genererar pseudo-giltiga drag (utan att filtrera bort egen schack ännu)
-            getPseudoMoves(r, c) {
+            getPseudoLegalMoves(r, c) {
                 const piece = this.board[r][c];
                 if (!piece) return [];
                 const color = piece[0];
                 const type = piece[1];
                 const enemy = color === 'w' ? 'b' : 'w';
                 const moves = [];
+
+                const addMove = (toR, toC, extra = {}) => {
+                    moves.push({ from: { r, c }, to: { r: toR, c: toC }, ...extra });
+                };
 
                 if (type === 'P') {
                     const dir = color === 'w' ? -1 : 1;
@@ -752,30 +894,31 @@
 
                     // Ett steg framåt
                     if (this.inBounds(r + dir, c) && !this.board[r + dir][c]) {
-                        moves.push({ from: { r, c }, to: { r: r + dir, c }, isPromotion: r + dir === promoRow });
+                        addMove(r + dir, c, { isPromotion: (r + dir) === promoRow });
                         // Två steg framåt från startposition
-                        if (r === startRow && !this.board[r + 2 * dir][c]) {
-                            moves.push({ from: { r, c }, to: { r: r + 2 * dir, c }, isDoublePawn: true });
+                        if (r === startRow && !this.board[r + dir * 2][c]) {
+                            addMove(r + dir * 2, c, { isDoublePawn: true });
                         }
                     }
 
-                    // Diagonala slag + En passant
+                    // Slå diagonalt + En Passant
                     for (const dc of [-1, 1]) {
-                        const nr = r + dir, nc = c + dc;
-                        if (!this.inBounds(nr, nc)) continue;
-                        const target = this.board[nr][nc];
+                        const tr = r + dir, tc = c + dc;
+                        if (!this.inBounds(tr, tc)) continue;
+                        const target = this.board[tr][tc];
                         if (target && target[0] === enemy) {
-                            moves.push({ from: { r, c }, to: { r: nr, c: nc }, isPromotion: nr === promoRow });
-                        } else if (this.enPassant && this.enPassant.r === nr && this.enPassant.c === nc) {
-                            moves.push({ from: { r, c }, to: { r: nr, c: nc }, isEnPassant: true });
+                            addMove(tr, tc, { isPromotion: tr === promoRow });
+                        } else if (this.enPassant && this.enPassant.r === tr && this.enPassant.c === tc) {
+                            addMove(tr, tc, { isEnPassant: true });
                         }
                     }
                 } else if (type === 'N') {
                     const offsets = [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]];
                     for (const [dr, dc] of offsets) {
-                        const nr = r + dr, nc = c + dc;
-                        if (this.inBounds(nr, nc) && this.getPieceColor(this.board[nr][nc]) !== color) {
-                            moves.push({ from: { r, c }, to: { r: nr, c: nc } });
+                        const tr = r + dr, tc = c + dc;
+                        if (this.inBounds(tr, tc)) {
+                            const target = this.board[tr][tc];
+                            if (!target || target[0] === enemy) addMove(tr, tc);
                         }
                     }
                 } else if (type === 'B' || type === 'R' || type === 'Q') {
@@ -784,50 +927,49 @@
                     if (type === 'B' || type === 'Q') dirs.push([-1, -1], [-1, 1], [1, -1], [1, 1]);
 
                     for (const [dr, dc] of dirs) {
-                        let nr = r + dr, nc = c + dc;
-                        while (this.inBounds(nr, nc)) {
-                            const target = this.board[nr][nc];
+                        let tr = r + dr, tc = c + dc;
+                        while (this.inBounds(tr, tc)) {
+                            const target = this.board[tr][tc];
                             if (!target) {
-                                moves.push({ from: { r, c }, to: { r: nr, c: nc } });
+                                addMove(tr, tc);
                             } else {
-                                if (target[0] === enemy) {
-                                    moves.push({ from: { r, c }, to: { r: nr, c: nc } });
-                                }
+                                if (target[0] === enemy) addMove(tr, tc);
                                 break;
                             }
-                            nr += dr;
-                            nc += dc;
+                            tr += dr;
+                            tc += dc;
                         }
                     }
                 } else if (type === 'K') {
                     for (let dr = -1; dr <= 1; dr++) {
                         for (let dc = -1; dc <= 1; dc++) {
                             if (dr === 0 && dc === 0) continue;
-                            const nr = r + dr, nc = c + dc;
-                            if (this.inBounds(nr, nc) && this.getPieceColor(this.board[nr][nc]) !== color) {
-                                moves.push({ from: { r, c }, to: { r: nr, c: nc } });
+                            const tr = r + dr, tc = c + dc;
+                            if (this.inBounds(tr, tc)) {
+                                const target = this.board[tr][tc];
+                                if (!target || target[0] === enemy) addMove(tr, tc);
                             }
                         }
                     }
 
-                    // Rockad (Castling)
+                    // Rockad (kort och lång)
                     const homeRow = color === 'w' ? 7 : 0;
                     if (r === homeRow && c === 4 && !this.isInCheck(color)) {
-                        // Kort rockad (kungssidan)
+                        // Kort rockad (kungsflygeln)
                         if (this.castling[color + 'K'] &&
                             !this.board[homeRow][5] && !this.board[homeRow][6] &&
                             this.board[homeRow][7] === color + 'R' &&
                             !this.isSquareAttacked(homeRow, 5, enemy) &&
                             !this.isSquareAttacked(homeRow, 6, enemy)) {
-                            moves.push({ from: { r, c }, to: { r: homeRow, c: 6 }, isCastle: 'K' });
+                            addMove(homeRow, 6, { isCastle: 'K' });
                         }
-                        // Lång rockad (damsidan)
+                        // Lång rockad (damflygeln)
                         if (this.castling[color + 'Q'] &&
                             !this.board[homeRow][3] && !this.board[homeRow][2] && !this.board[homeRow][1] &&
                             this.board[homeRow][0] === color + 'R' &&
                             !this.isSquareAttacked(homeRow, 3, enemy) &&
                             !this.isSquareAttacked(homeRow, 2, enemy)) {
-                            moves.push({ from: { r, c }, to: { r: homeRow, c: 2 }, isCastle: 'Q' });
+                            addMove(homeRow, 2, { isCastle: 'Q' });
                         }
                     }
                 }
@@ -835,94 +977,66 @@
                 return moves;
             }
 
-            // Returnerar endast strikt lagliga drag för pjäsen på (r, c)
             getLegalMoves(r, c) {
                 const piece = this.board[r][c];
                 if (!piece || piece[0] !== this.turn) return [];
                 const color = piece[0];
-                const pseudo = this.getPseudoMoves(r, c);
+                const pseudo = this.getPseudoLegalMoves(r, c);
+                const legal = [];
 
-                return pseudo.filter(move => {
-                    const simBoard = this.board.map(row => [...row]);
-                    this.applyMoveToBoard(simBoard, move, 'Q');
-                    return !this.isInCheck(color, simBoard);
-                });
+                for (const move of pseudo) {
+                    const saved = this.cloneState();
+                    this.applyMoveRaw(move, 'Q');
+                    if (!this.isInCheck(color)) {
+                        legal.push(move);
+                    }
+                    this.restoreState(saved);
+                }
+                return legal;
             }
 
-            hasAnyLegalMoves(color) {
-                const savedTurn = this.turn;
-                this.turn = color;
+            getAllLegalMoves(color = this.turn) {
+                const allMoves = [];
                 for (let r = 0; r < 8; r++) {
                     for (let c = 0; c < 8; c++) {
                         if (this.board[r][c] && this.board[r][c][0] === color) {
-                            if (this.getLegalMoves(r, c).length > 0) {
-                                this.turn = savedTurn;
-                                return true;
-                            }
+                            allMoves.push(...this.getLegalMoves(r, c));
                         }
                     }
                 }
-                this.turn = savedTurn;
-                return false;
+                return allMoves;
             }
 
-            applyMoveToBoard(board, move, promotionPiece = 'Q') {
+            applyMoveRaw(move, promotionChoice = 'Q') {
                 const { from, to } = move;
-                const piece = board[from.r][from.c];
-                const color = piece[0];
-
-                board[to.r][to.c] = move.isPromotion ? (color + promotionPiece) : piece;
-                board[from.r][from.c] = null;
-
-                // En passant slag
-                if (move.isEnPassant) {
-                    const capturedRow = color === 'w' ? to.r + 1 : to.r - 1;
-                    board[capturedRow][to.c] = null;
-                }
-
-                // Rockad flyttar även tornet
-                if (move.isCastle === 'K') {
-                    board[from.r][5] = board[from.r][7];
-                    board[from.r][7] = null;
-                } else if (move.isCastle === 'Q') {
-                    board[from.r][3] = board[from.r][0];
-                    board[from.r][0] = null;
-                }
-            }
-
-            // Utför ett drag och uppdatera spelets hela tillstånd
-            makeMove(from, to, promotionChoice = 'Q') {
-                if (this.gameOver) return null;
-                const legalMoves = this.getLegalMoves(from.r, from.c);
-                const move = legalMoves.find(m => m.to.r === to.r && m.to.c === to.c);
-                if (!move) return null;
-
                 const piece = this.board[from.r][from.c];
                 const color = piece[0];
                 const type = piece[1];
-                const enemy = color === 'w' ? 'b' : 'w';
 
-                let capturedPiece = this.board[to.r][to.c];
+                // En passant-slag
                 if (move.isEnPassant) {
-                    const capRow = color === 'w' ? to.r + 1 : to.r - 1;
-                    capturedPiece = this.board[capRow][to.c];
+                    const capturedRow = color === 'w' ? to.r + 1 : to.r - 1;
+                    this.board[capturedRow][to.c] = null;
                 }
 
-                // Spara slagen pjäs
-                if (capturedPiece) {
-                    if (color === 'w') this.capturedByWhite.push(capturedPiece);
-                    else this.capturedByBlack.push(capturedPiece);
+                // Flytta pjäsen
+                this.board[to.r][to.c] = move.isPromotion ? (color + promotionChoice) : piece;
+                this.board[from.r][from.c] = null;
+
+                // Flytta tornet vid rockad
+                if (move.isCastle === 'K') {
+                    this.board[from.r][5] = color + 'R';
+                    this.board[from.r][7] = null;
+                } else if (move.isCastle === 'Q') {
+                    this.board[from.r][3] = color + 'R';
+                    this.board[from.r][0] = null;
                 }
-
-                // Beräkna algebraisk notation innan brädet ändras
-                const notationBase = this.buildAlgebraicNotation(move, piece, capturedPiece, promotionChoice);
-
-                // Utför draget på brädet
-                this.applyMoveToBoard(this.board, move, promotionChoice);
 
                 // Uppdatera rockadrättigheter
-                if (piece === 'wK') { this.castling.wK = false; this.castling.wQ = false; }
-                if (piece === 'bK') { this.castling.bK = false; this.castling.bQ = false; }
+                if (type === 'K') {
+                    this.castling[color + 'K'] = false;
+                    this.castling[color + 'Q'] = false;
+                }
                 if (from.r === 7 && from.c === 0) this.castling.wQ = false;
                 if (from.r === 7 && from.c === 7) this.castling.wK = false;
                 if (from.r === 0 && from.c === 0) this.castling.bQ = false;
@@ -932,47 +1046,101 @@
                 if (to.r === 0 && to.c === 0) this.castling.bQ = false;
                 if (to.r === 0 && to.c === 7) this.castling.bK = false;
 
-                // Uppdatera En Passant-mål
+                // Uppdatera en passant-ruta
                 if (move.isDoublePawn) {
                     this.enPassant = { r: (from.r + to.r) / 2, c: from.c };
                 } else {
                     this.enPassant = null;
                 }
+            }
 
-                // Halvdragsklocka (50-dragsregeln)
-                if (type === 'P' || capturedPiece) this.halfMoveClock = 0;
-                else this.halfMoveClock++;
+            isInsufficientMaterial() {
+                const pieces = [];
+                for (let r = 0; r < 8; r++) {
+                    for (let c = 0; c < 8; c++) {
+                        if (this.board[r][c]) pieces.push(this.board[r][c]);
+                    }
+                }
+                if (pieces.length === 2) return true; // K mot K
+                if (pieces.length === 3) {
+                    return pieces.some(p => p[1] === 'N' || p[1] === 'B');
+                }
+                return false;
+            }
 
+            formatMoveNotation(piece, move, captured, isPromotion, promoChoice, inCheck, isMate) {
+                if (move.isCastle === 'K') return 'O-O' + (isMate ? '#' : (inCheck ? '+' : ''));
+                if (move.isCastle === 'Q') return 'O-O-O' + (isMate ? '#' : (inCheck ? '+' : ''));
+
+                const files = 'abcdefgh';
+                const ranks = '87654321';
+                const type = piece[1];
+                const pieceChar = type === 'P' ? '' : type;
+                const fromFile = (type === 'P' && captured) ? files[move.from.c] : '';
+                const capChar = captured ? 'x' : '';
+                const dest = files[move.to.c] + ranks[move.to.r];
+                const promoStr = isPromotion ? '=' + promoChoice : '';
+                const suffix = isMate ? '#' : (inCheck ? '+' : '');
+                return `${pieceChar}${fromFile}${capChar}${dest}${promoStr}${suffix}`;
+            }
+
+            makeMove(from, to, promotionChoice = 'Q') {
+                if (this.gameOver) return null;
+                const legalMoves = this.getLegalMoves(from.r, from.c);
+                const move = legalMoves.find(m => m.to.r === to.r && m.to.c === to.c);
+                if (!move) return null;
+
+                const movingPiece = this.board[from.r][from.c];
+                const color = movingPiece[0];
+                const enemy = color === 'w' ? 'b' : 'w';
+
+                let capturedPiece = this.board[to.r][to.c];
+                if (move.isEnPassant) {
+                    const capRow = color === 'w' ? to.r + 1 : to.r - 1;
+                    capturedPiece = this.board[capRow][to.c];
+                }
+
+                if (capturedPiece) {
+                    if (color === 'w') this.capturedByWhite.push(capturedPiece);
+                    else this.capturedByBlack.push(capturedPiece);
+                }
+
+                if (movingPiece[1] === 'P' || capturedPiece) {
+                    this.halfMoveClock = 0;
+                } else {
+                    this.halfMoveClock++;
+                }
+
+                this.applyMoveRaw(move, promotionChoice);
                 this.lastMove = { from: { ...from }, to: { ...to } };
                 this.turn = enemy;
 
-                // Kontrollera schack, schackmatt eller remi
                 const inCheck = this.isInCheck(enemy);
-                const hasMoves = this.hasAnyLegalMoves(enemy);
+                const enemyMoves = this.getAllLegalMoves(enemy);
+                let isMate = false;
 
-                let suffix = '';
-                if (!hasMoves) {
+                if (enemyMoves.length === 0) {
                     this.gameOver = true;
                     if (inCheck) {
-                        suffix = '#';
+                        isMate = true;
                         this.winner = color;
-                        this.endReason = `Schackmatt! ${color === 'w' ? 'Vit' : 'Svart'} vinner.`;
+                        this.endReason = `Schackmatt! ${color === 'w' ? 'Vit' : 'Svart'} vinner partiet.`;
                     } else {
                         this.winner = 'draw';
-                        this.endReason = 'Remi genom patt (inga lagliga drag).';
+                        this.endReason = 'Patt! Oavgjort (remi).';
                     }
-                } else if (inCheck) {
-                    suffix = '+';
                 }
 
-                const fullNotation = notationBase + suffix;
-                this.moveHistory.push({
-                    color,
-                    notation: fullNotation,
-                    from,
-                    to,
-                    promotion: move.isPromotion ? promotionChoice : null
-                });
+                const notation = this.formatMoveNotation(
+                    movingPiece,
+                    move,
+                    Boolean(capturedPiece),
+                    move.isPromotion,
+                    promotionChoice,
+                    inCheck,
+                    isMate
+                );
+                this.moveHistory.push({ notation, from, to });
 
                 // Ställningsupprepning & otillräckligt material
                 if (!this.gameOver) {
@@ -992,89 +1160,35 @@
                     }
                 }
 
+                // Spara ögonblicksbild för historiknavigering
+                this.snapshots.push(this.createSnapshot());
+
                 return {
                     captured: Boolean(capturedPiece),
                     inCheck,
                     gameOver: this.gameOver
                 };
             }
-
-            buildAlgebraicNotation(move, piece, capturedPiece, promotionChoice) {
-                if (move.isCastle === 'K') return 'O-O';
-                if (move.isCastle === 'Q') return 'O-O-O';
-
-                const files = 'abcdefgh';
-                const ranks = '87654321';
-                const type = piece[1];
-                const toSq = files[move.to.c] + ranks[move.to.r];
-
-                let str = '';
-                if (type === 'P') {
-                    if (capturedPiece) str += files[move.from.c] + 'x';
-                    str += toSq;
-                    if (move.isPromotion) str += '=' + promotionChoice;
-                } else {
-                    str += type;
-                    // Enkel disambiguering om två lika pjäser kan nå samma ruta
-                    for (let r = 0; r < 8; r++) {
-                        for (let c = 0; c < 8; c++) {
-                            if ((r !== move.from.r || c !== move.from.c) && this.board[r][c] === piece) {
-                                const otherMoves = this.getLegalMoves(r, c);
-                                if (otherMoves.some(m => m.to.r === move.to.r && m.to.c === move.to.c)) {
-                                    if (c !== move.from.c) str += files[move.from.c];
-                                    else str += ranks[move.from.r];
-                                }
-                            }
-                        }
-                    }
-                    if (capturedPiece) str += 'x';
-                    str += toSq;
-                }
-                return str;
-            }
-
-            recordPosition() {
-                const key = this.board.map(r => r.map(c => c || '.').join('')).join('/') + '_' + this.turn;
-                this.positionCounts[key] = (this.positionCounts[key] || 0) + 1;
-                return key;
-            }
-
-            isInsufficientMaterial() {
-                const pieces = [];
-                for (let r = 0; r < 8; r++) {
-                    for (let c = 0; c < 8; c++) {
-                        if (this.board[r][c]) pieces.push(this.board[r][c]);
-                    }
-                }
-                if (pieces.length === 2) return true; // Kung mot kung
-                if (pieces.length === 3) {
-                    const minor = pieces.find(p => p[1] === 'B' || p[1] === 'N');
-                    if (minor) return true; // Kung + löpare/springare mot kung
-                }
-                return false;
-            }
         }
 
         /**
          * ============================================================================
-         * 3B. INBYGGD SCHACK-AI FÖR GODMODE (Minimax + Alpha-Beta + Positionstabeller)
+         * 4. INBYGGD SCHACK-AI FÖR HEMLIGT GODMODE (Minimax + Alpha-Beta Pruning)
          * ============================================================================
          */
         class ChessAI {
             constructor() {
-                this.pieceWeights = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
-
-                // Positionstabeller ur Vits perspektiv (speglas automatiskt för Svart)
+                this.weights = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
                 this.pst = {
                     P: [
-                        [ 0,  0,  0,  0,  0,  0,  0,  0],
+                        [0,  0,  0,  0,  0,  0,  0,  0],
                         [50, 50, 50, 50, 50, 50, 50, 50],
                         [10, 10, 20, 30, 30, 20, 10, 10],
-                        [ 5,  5, 10, 25, 25, 10,  5,  5],
-                        [ 0,  0,  0, 20, 20,  0,  0,  0],
-                        [ 5, -5,-10,  0,  0,-10, -5,  5],
-                        [ 5, 10, 10,-20,-20, 10, 10,  5],
-                        [ 0,  0,  0,  0,  0,  0,  0,  0]
+                        [5,  5, 10, 25, 25, 10,  5,  5],
+                        [0,  0,  0, 20, 20,  0,  0,  0],
+                        [5, -5,-10,  0,  0,-10, -5,  5],
+                        [5, 10, 10,-20,-20, 10, 10,  5],
+                        [0,  0,  0,  0,  0,  0,  0,  0]
                     ],
                     N: [
                         [-50,-40,-30,-30,-30,-30,-40,-50],
@@ -1097,21 +1211,21 @@
                         [-20,-10,-10,-10,-10,-10,-10,-20]
                     ],
                     R: [
-                        [  0,  0,  0,  0,  0,  0,  0,  0],
-                        [  5, 10, 10, 10, 10, 10, 10,  5],
-                        [ -5,  0,  0,  0,  0,  0,  0, -5],
-                        [ -5,  0,  0,  0,  0,  0,  0, -5],
-                        [ -5,  0,  0,  0,  0,  0,  0, -5],
-                        [ -5,  0,  0,  0,  0,  0,  0, -5],
-                        [ -5,  0,  0,  0,  0,  0,  0, -5],
-                        [  0,  0,  0,  5,  5,  0,  0,  0]
+                        [0,  0,  0,  0,  0,  0,  0,  0],
+                        [5, 10, 10, 10, 10, 10, 10,  5],
+                        [-5,  0,  0,  0,  0,  0,  0, -5],
+                        [-5,  0,  0,  0,  0,  0,  0, -5],
+                        [-5,  0,  0,  0,  0,  0,  0, -5],
+                        [-5,  0,  0,  0,  0,  0,  0, -5],
+                        [-5,  0,  0,  0,  0,  0,  0, -5],
+                        [0,  0,  0,  5,  5,  0,  0,  0]
                     ],
                     Q: [
                         [-20,-10,-10, -5, -5,-10,-10,-20],
                         [-10,  0,  0,  0,  0,  0,  0,-10],
                         [-10,  0,  5,  5,  5,  5,  0,-10],
-                        [ -5,  0,  5,  5,  5,  5,  0, -5],
-                        [  0,  0,  5,  5,  5,  5,  0, -5],
+                        [-5,  0,  5,  5,  5,  5,  0, -5],
+                        [0,  0,  5,  5,  5,  5,  0, -5],
                         [-10,  5,  5,  5,  5,  5,  0,-10],
                         [-10,  0,  5,  0,  0,  0,  0,-10],
                         [-20,-10,-10, -5, -5,-10,-10,-20]
@@ -1123,89 +1237,76 @@
                         [-30,-40,-40,-50,-50,-40,-40,-30],
                         [-20,-30,-30,-40,-40,-30,-30,-20],
                         [-10,-20,-20,-20,-20,-20,-20,-10],
-                        [ 20, 20,  0,  0,  0,  0, 20, 20],
-                        [ 20, 30, 10,  0,  0, 10, 30, 20]
+                        [20, 20,  0,  0,  0,  0, 20, 20],
+                        [20, 30, 10,  0,  0, 10, 30, 20]
                     ]
                 };
             }
 
-            evaluateBoard(board) {
+            evaluateBoard(engine) {
                 let score = 0;
                 for (let r = 0; r < 8; r++) {
                     for (let c = 0; c < 8; c++) {
-                        const p = board[r][c];
+                        const p = engine.board[r][c];
                         if (!p) continue;
-                        const color = p[0];
+                        const isWhite = p[0] === 'w';
                         const type = p[1];
-                        const pstRow = color === 'w' ? r : 7 - r;
-                        const val = this.pieceWeights[type] + (this.pst[type]?.[pstRow]?.[c] || 0);
-                        score += (color === 'w' ? val : -val);
+                        const pstRow = isWhite ? r : 7 - r;
+                        const val = this.weights[type] + (this.pst[type]?.[pstRow]?.[c] || 0);
+                        score += isWhite ? val : -val;
                     }
                 }
                 return score;
             }
 
-            getAllLegalMovesForColor(engine, color) {
-                const savedTurn = engine.turn;
-                engine.turn = color;
-                const allMoves = [];
-                for (let r = 0; r < 8; r++) {
-                    for (let c = 0; c < 8; c++) {
-                        const p = engine.board[r][c];
-                        if (p && p[0] === color) {
-                            const moves = engine.getLegalMoves(r, c);
-                            for (const m of moves) {
-                                // Prioritera slag och promoveringar för snabbare alpha-beta pruning
-                                const target = engine.board[m.to.r][m.to.c];
-                                m.orderScore = (target ? 10 * this.pieceWeights[target[1]] - this.pieceWeights[p[1]] : 0) + (m.isPromotion ? 800 : 0);
-                                allMoves.push(m);
-                            }
-                        }
-                    }
-                }
-                engine.turn = savedTurn;
-                allMoves.sort((a, b) => b.orderScore - a.orderScore);
-                return allMoves;
+            orderMoves(engine, moves) {
+                return moves.sort((a, b) => {
+                    const capA = engine.board[a.to.r][a.to.c] ? this.weights[engine.board[a.to.r][a.to.c][1]] : 0;
+                    const capB = engine.board[b.to.r][b.to.c] ? this.weights[engine.board[b.to.r][b.to.c][1]] : 0;
+                    return (capB + (b.isPromotion ? 800 : 0)) - (capA + (a.isPromotion ? 800 : 0));
+                });
             }
 
-            minimax(engine, depth, alpha, beta, isMaximizing) {
-                const color = isMaximizing ? 'w' : 'b';
-                const moves = this.getAllLegalMovesForColor(engine, color);
+            minimax(engine, depth, alpha, beta, maximizingWhite) {
+                const color = maximizingWhite ? 'w' : 'b';
+                const moves = engine.getAllLegalMoves(color);
 
                 if (moves.length === 0) {
                     if (engine.isInCheck(color)) {
-                        return isMaximizing ? (-99999 - depth) : (99999 + depth);
+                        return maximizingWhite ? -99999 - depth : 99999 + depth;
                     }
-                    return 0; // Patt
+                    return 0;
                 }
 
                 if (depth === 0) {
-                    return this.evaluateBoard(engine.board);
+                    return this.evaluateBoard(engine);
                 }
 
-                if (isMaximizing) {
-                    let maxEval = -Infinity;
-                    for (const move of moves) {
-                        const backupBoard = engine.board.map(row => [...row]);
-                        engine.applyMoveToBoard(engine.board, move, 'Q');
-                        const ev = this.minimax(engine, depth - 1, alpha, beta, false);
-                        engine.board = backupBoard;
+                const ordered = this.orderMoves(engine, moves);
 
-                        if (ev > maxEval) maxEval = ev;
-                        if (ev > alpha) alpha = ev;
+                if (maximizingWhite) {
+                    let maxEval = -Infinity;
+                    for (const move of ordered) {
+                        const saved = engine.cloneState();
+                        engine.applyMoveRaw(move, 'Q');
+                        engine.turn = 'b';
+                        const ev = this.minimax(engine, depth - 1, alpha, beta, false);
+                        engine.restoreState(saved);
+                        maxEval = Math.max(maxEval, ev);
+                        alpha = Math.max(alpha, ev);
                         if (beta <= alpha) break;
                     }
                     return maxEval;
                 } else {
                     let minEval = Infinity;
-                    for (const move of moves) {
-                        const backupBoard = engine.board.map(row => [...row]);
-                        engine.applyMoveToBoard(engine.board, move, 'Q');
+                    for (const move of ordered) {
+                        const saved = engine.cloneState();
+                        engine.applyMoveRaw(move, 'Q');
+                        engine.turn = 'w';
                         const ev = this.minimax(engine, depth - 1, alpha, beta, true);
-                        engine.board = backupBoard;
-
-                        if (ev < minEval) minEval = ev;
-                        if (ev < beta) beta = ev;
+                        engine.restoreState(saved);
+                        minEval = Math.min(minEval, ev);
+                        beta = Math.min(beta, ev);
                         if (beta <= alpha) break;
                     }
                     return minEval;
@@ -1213,45 +1314,44 @@
             }
 
             findBestMove(engine, depth = 3) {
-                if (engine.gameOver) return null;
-                const color = engine.turn;
-                const isMaximizing = color === 'w';
-                const moves = this.getAllLegalMovesForColor(engine, color);
+                const isWhite = engine.turn === 'w';
+                const moves = this.orderMoves(engine, engine.getAllLegalMoves(engine.turn));
                 if (moves.length === 0) return null;
 
                 let bestMove = moves[0];
-                let bestValue = isMaximizing ? -Infinity : Infinity;
+                let bestScore = isWhite ? -Infinity : Infinity;
                 let alpha = -Infinity;
                 let beta = Infinity;
 
                 for (const move of moves) {
-                    const backupBoard = engine.board.map(row => [...row]);
-                    engine.applyMoveToBoard(engine.board, move, 'Q');
-                    const boardVal = this.minimax(engine, depth - 1, alpha, beta, !isMaximizing);
-                    engine.board = backupBoard;
+                    const saved = engine.cloneState();
+                    engine.applyMoveRaw(move, 'Q');
+                    engine.turn = isWhite ? 'b' : 'w';
+                    const score = this.minimax(engine, depth - 1, alpha, beta, !isWhite);
+                    engine.restoreState(saved);
 
-                    if (isMaximizing) {
-                        if (boardVal > bestValue) {
-                            bestValue = boardVal;
+                    if (isWhite) {
+                        if (score > bestScore) {
+                            bestScore = score;
                             bestMove = move;
                         }
-                        if (boardVal > alpha) alpha = boardVal;
+                        alpha = Math.max(alpha, score);
                     } else {
-                        if (boardVal < bestValue) {
-                            bestValue = boardVal;
+                        if (score < bestScore) {
+                            bestScore = score;
                             bestMove = move;
                         }
-                        if (boardVal < beta) beta = boardVal;
+                        beta = Math.min(beta, score);
                     }
                 }
 
-                return { move: bestMove, score: bestValue };
+                return { move: bestMove, score: bestScore };
             }
         }
 
         /**
          * ============================================================================
-         * 4. MULTIPLAYER-HANTERARE (PeerJS WebRTC - Fungerar direkt på GitHub Pages)
+         * 5. MULTIPLAYER-HANTERING (PeerJS WebRTC P2P) & APPLIKATIONSTILLSTÅND
          * ============================================================================
          */
         class MultiplayerManager {
@@ -1259,9 +1359,9 @@
                 this.peer = null;
                 this.conn = null;
                 this.isOnline = false;
-                this.myColor = 'w'; // Värd = 'w', Gäst = 'b'
-                this.roomId = null;
                 this.connected = false;
+                this.roomId = '';
+                this.myColor = 'w';
             }
 
             generateRoomCode() {
@@ -1284,37 +1384,36 @@
                 }
                 this.isOnline = false;
                 this.connected = false;
-                this.roomId = null;
+                this.roomId = '';
+                this.myColor = 'w';
             }
 
-            createRoom(onReady, onPeerConnected, onData, onError) {
+            createRoom(onCreated, onPeerConnected, onData, onError) {
                 this.cleanup();
+                if (typeof Peer === 'undefined') {
+                    onError('Kunde inte ladda nätverksbiblioteket (PeerJS). Kontrollera internetanslutningen.');
+                    return;
+                }
+
                 const code = this.generateRoomCode();
-                const peerId = 'schack-se-' + code;
-
-                this.isOnline = true;
-                this.myColor = 'w';
                 this.roomId = code;
+                this.myColor = 'w';
+                this.isOnline = true;
 
-                this.peer = new Peer(peerId);
+                this.peer = new Peer('schack-se-' + code);
 
                 this.peer.on('open', () => {
-                    // Uppdatera URL-hash så länken är direkt delbar
                     window.history.replaceState(null, '', '#room=' + code);
-                    onReady(code);
+                    onCreated(code);
                 });
 
                 this.peer.on('connection', (connection) => {
-                    if (this.conn && this.connected) {
-                        connection.close();
-                        return;
-                    }
                     this.conn = connection;
-                    this.setupConnectionHandlers(onPeerConnected, onData);
+                    this.setupConnectionEvents(onPeerConnected, onData);
                 });
 
                 this.peer.on('error', (err) => {
-                    onError('Kunde inte skapa rum: ' + err.type);
+                    onError('Nätverksfel vid skapande av rum: ' + (err.type || err.message));
                 });
             }
 
@@ -1326,54 +1425,54 @@
                 }
 
                 this.cleanup();
-                this.isOnline = true;
-                this.myColor = 'b';
+                if (typeof Peer === 'undefined') {
+                    onError('Kunde inte ladda nätverksbiblioteket (PeerJS).');
+                    return;
+                }
+
                 this.roomId = code;
+                this.myColor = 'b';
+                this.isOnline = true;
 
                 this.peer = new Peer();
 
                 this.peer.on('open', () => {
-                    const targetPeerId = 'schack-se-' + code;
-                    this.conn = this.peer.connect(targetPeerId, { reliable: true });
-                    this.setupConnectionHandlers(() => {
+                    const conn = this.peer.connect('schack-se-' + code, { reliable: true });
+                    this.conn = conn;
+                    this.setupConnectionEvents(() => {
                         window.history.replaceState(null, '', '#room=' + code);
-                        onConnected(code);
+                        onConnected();
                     }, onData);
                 });
 
                 this.peer.on('error', (err) => {
-                    onError('Hittade inte rummet "' + code + '". Kontrollera koden.');
+                    onError('Kunde inte ansluta till rum ' + code + '. Kontrollera att koden stämmer.');
                 });
             }
 
-            setupConnectionHandlers(onConnected, onData) {
+            setupConnectionEvents(onConnected, onData) {
+                if (!this.conn) return;
                 this.conn.on('open', () => {
                     this.connected = true;
                     onConnected();
                 });
-
                 this.conn.on('data', (data) => {
                     onData(data);
                 });
-
                 this.conn.on('close', () => {
                     this.connected = false;
                     updateConnectionUI(false);
+                    statusMessageEl.textContent = 'Motståndaren kopplade från.';
                 });
             }
 
             send(payload) {
-                if (this.isOnline && this.conn && this.connected) {
+                if (this.conn && this.connected) {
                     this.conn.send(payload);
                 }
             }
         }
 
-        /**
-         * ============================================================================
-         * 5. ANVÄNDARGRÄNSSNITT (UI) & INTERAKTION
-         * ============================================================================
-         */
         const game = new ChessEngine();
         const chessAI = new ChessAI();
         const mp = new MultiplayerManager();
@@ -1386,6 +1485,13 @@
         let currentBestMove = null; // { move, score }
         let toastTimeout = null;
 
+        // Förhandsgranskningsläge (Bekräfta drag)
+        let previewModeEnabled = false;
+        let previewMove = null; // { from: {r, c}, to: {r, c}, promotion: 'Q', piece: 'wP' }
+
+        // Historiknavigering: null = aktuellt live-läge, annars index i game.snapshots (0 .. snapshots.length - 1)
+        let historyViewIndex = null;
+
         // DOM-element
         const boardEl = document.getElementById('chessBoard');
         const godmodeOverlayEl = document.getElementById('godmodeOverlay');
@@ -1395,9 +1501,70 @@
         const checkAlertText = document.getElementById('checkAlertText');
         const moveHistoryListEl = document.getElementById('moveHistoryList');
         const moveCountBadgeEl = document.getElementById('moveCountBadge');
+        const previewConfirmBar = document.getElementById('previewConfirmBar');
+        const previewMoveLabel = document.getElementById('previewMoveLabel');
+        const historyReplayBar = document.getElementById('historyReplayBar');
+        const historyReplayLabel = document.getElementById('historyReplayLabel');
+
+        function toggleGodmode() {
+            godmodeEnabled = !godmodeEnabled;
+            recalculateGodmodeIfNeeded();
+            renderBoard();
+            showGodmodeToast(godmodeEnabled);
+        }
+
+        function isViewingHistory() {
+            return historyViewIndex !== null && historyViewIndex < game.snapshots.length - 1;
+        }
+
+        function setHistoryView(index) {
+            const maxIdx = game.snapshots.length - 1;
+            const clamped = Math.max(0, Math.min(maxIdx, index));
+            cancelPreviewMove(false);
+            selectedSquare = null;
+            legalMovesForSelected = [];
+
+            if (clamped >= maxIdx) {
+                historyViewIndex = null;
+            } else {
+                historyViewIndex = clamped;
+            }
+            renderBoard();
+        }
+
+        function cancelPreviewMove(shouldRender = true) {
+            previewMove = null;
+            previewConfirmBar.classList.add('hidden');
+            previewConfirmBar.classList.remove('flex');
+            if (shouldRender) renderBoard();
+        }
+
+        function setPreviewMove(from, to, promotion = 'Q') {
+            const piece = game.board[from.r][from.c];
+            previewMove = { from, to, promotion, piece };
+            selectedSquare = null;
+            legalMovesForSelected = [];
+
+            const files = 'abcdefgh';
+            const ranks = '87654321';
+            const fromStr = files[from.c] + ranks[from.r];
+            const toStr = files[to.c] + ranks[to.r];
+            previewMoveLabel.textContent = `Förhandsgranskar: ${fromStr} → ${toStr}`;
+
+            previewConfirmBar.classList.remove('hidden');
+            previewConfirmBar.classList.add('flex');
+            renderBoard();
+        }
+
+        function confirmPreviewMove() {
+            if (!previewMove) return;
+            const { from, to, promotion } = previewMove;
+            cancelPreviewMove(false);
+            executeLocalOrNetworkMove(from, to, promotion);
+        }
 
         function recalculateGodmodeIfNeeded() {
-            if (!godmodeEnabled || game.gameOver) {
+            if (!godmodeEnabled || game.gameOver || isViewingHistory()) {
                 currentBestMove = null;
                 return;
             }
@@ -1419,7 +1586,7 @@
             badgeEl.classList.remove('hidden');
             badgeEl.classList.add('flex');
 
-            if (!currentBestMove || !currentBestMove.move || game.gameOver) {
+            if (!currentBestMove || !currentBestMove.move || game.gameOver || isViewingHistory()) {
                 godmodeOverlayEl.classList.add('hidden');
                 godmodeOverlayEl.innerHTML = '';
                 evalTextEl.textContent = 'Godmode';
@@ -1502,12 +1669,31 @@
             const files = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
             const ranks = ['8', '7', '6', '5', '4', '3', '2', '1'];
 
-            // Hitta kungen i schack så rutan blir röd
-            const whiteInCheck = game.isInCheck('w');
-            const blackInCheck = game.isInCheck('b');
+            const viewingPast = isViewingHistory();
+            const activeSnapshot = viewingPast ? game.snapshots[historyViewIndex] : null;
+            const displayBoard = viewingPast ? activeSnapshot.board : game.board;
+            const displayLastMove = viewingPast ? activeSnapshot.lastMove : game.lastMove;
+
+            // Hitta kungen i schack eller schackmatt
+            const whiteInCheck = viewingPast ? (activeSnapshot.inCheckColor === 'w') : game.isInCheck('w');
+            const blackInCheck = viewingPast ? (activeSnapshot.inCheckColor === 'b') : game.isInCheck('b');
+            const isCheckmateState = viewingPast
+                ? activeSnapshot.isCheckmate
+                : (game.gameOver && game.winner && game.winner !== 'draw' && game.endReason.includes('Schackmatt'));
+
             const checkedKingPos = whiteInCheck
-                ? game.findKing('w')
-                : (blackInCheck ? game.findKing('b') : null);
+                ? game.findKing('w', displayBoard)
+                : (blackInCheck ? game.findKing('b', displayBoard) : null);
+
+            // Uppdatera historik-bannern
+            if (viewingPast) {
+                historyReplayBar.classList.remove('hidden');
+                historyReplayBar.classList.add('flex');
+                historyReplayLabel.textContent = `Visar drag ${historyViewIndex} av ${game.snapshots.length - 1}`;
+            } else {
+                historyReplayBar.classList.add('hidden');
+                historyReplayBar.classList.remove('flex');
+            }
 
             for (let i = 0; i < 64; i++) {
                 const visualRow = Math.floor(i / 8);
@@ -1523,14 +1709,14 @@
                 sq.dataset.c = c;
 
                 // Markera senaste draget
-                if (game.lastMove &&
-                    ((game.lastMove.from.r === r && game.lastMove.from.c === c) ||
-                     (game.lastMove.to.r === r && game.lastMove.to.c === c))) {
+                if (displayLastMove &&
+                    ((displayLastMove.from.r === r && displayLastMove.from.c === c) ||
+                     (displayLastMove.to.r === r && displayLastMove.to.c === c))) {
                     sq.classList.add('last-move');
                 }
 
                 // Markera Godmode-rutor (start & mål) när Godmode är aktivt
-                if (godmodeEnabled && currentBestMove && currentBestMove.move && !game.gameOver) {
+                if (!viewingPast && godmodeEnabled && currentBestMove && currentBestMove.move && !game.gameOver) {
                     if (currentBestMove.move.from.r === r && currentBestMove.move.from.c === c) {
                         sq.classList.add('godmode-from');
                     }
@@ -1539,14 +1725,20 @@
                     }
                 }
 
+                // Markera förhandsgranskat drag
+                const isPreviewFrom = !viewingPast && previewMove && previewMove.from.r === r && previewMove.from.c === c;
+                const isPreviewTo = !viewingPast && previewMove && previewMove.to.r === r && previewMove.to.c === c;
+                if (isPreviewFrom) sq.classList.add('preview-from');
+                if (isPreviewTo) sq.classList.add('preview-to');
+
                 // Markera vald ruta
-                if (selectedSquare && selectedSquare.r === r && selectedSquare.c === c) {
+                if (!viewingPast && selectedSquare && selectedSquare.r === r && selectedSquare.c === c) {
                     sq.classList.add('selected');
                 }
 
-                // Markera kungen i RÖTT om den är i schack!
+                // Markera kungen i RÖTT och skaka vid schack / välta vid schackmatt!
                 if (checkedKingPos && checkedKingPos.r === r && checkedKingPos.c === c) {
-                    sq.classList.add('in-check');
+                    sq.classList.add(isCheckmateState ? 'in-checkmate' : 'in-check');
                 }
 
                 // Koordinater längs vänster- och nederkant
@@ -1563,23 +1755,36 @@
                     sq.appendChild(fileSpan);
                 }
 
-                // Pjäs på rutan
-                const piece = game.board[r][c];
-                if (piece) {
+                // Pjäs på rutan (inkl. spök-förhandsvisning om previewMove är aktivt)
+                const piece = displayBoard[r][c];
+                if (isPreviewTo && previewMove) {
+                    const previewPieceCode = (previewMove.piece[1] === 'P' && (r === 0 || r === 7))
+                        ? (previewMove.piece[0] + previewMove.promotion)
+                        : previewMove.piece;
+                    sq.insertAdjacentHTML('beforeend', PIECE_SVGS[previewPieceCode]);
+                    const svgEl = sq.querySelector('.piece-svg');
+                    if (svgEl) svgEl.classList.add('ghost-preview');
+                } else if (piece) {
                     sq.insertAdjacentHTML('beforeend', PIECE_SVGS[piece]);
+                    if (isPreviewFrom) {
+                        const svgEl = sq.querySelector('.piece-svg');
+                        if (svgEl) svgEl.classList.add('ghost-origin');
+                    }
                 }
 
                 // Giltiga drag-indikatorer
-                const moveObj = legalMovesForSelected.find(m => m.to.r === r && m.to.c === c);
-                if (moveObj) {
-                    if (piece || moveObj.isEnPassant) {
-                        const ring = document.createElement('div');
-                        ring.className = 'capture-ring';
-                        sq.appendChild(ring);
-                    } else {
-                        const dot = document.createElement('div');
-                        dot.className = 'move-dot';
-                        sq.appendChild(dot);
+                if (!viewingPast) {
+                    const moveObj = legalMovesForSelected.find(m => m.to.r === r && m.to.c === c);
+                    if (moveObj) {
+                        if (piece || moveObj.isEnPassant) {
+                            const ring = document.createElement('div');
+                            ring.className = 'capture-ring';
+                            sq.appendChild(ring);
+                        } else {
+                            const dot = document.createElement('div');
+                            dot.className = 'move-dot';
+                            sq.appendChild(dot);
+                        }
                     }
                 }
 
@@ -1589,10 +1794,11 @@
 
             renderGodmodeArrow();
             updateUIStatus(whiteInCheck, blackInCheck);
+            updateHistoryNavButtons();
         }
 
         function handleSquareClick(r, c) {
-            if (game.gameOver) return;
+            if (game.gameOver || isViewingHistory()) return;
 
             // I onlineläge får spelaren bara flytta sina egna pjäser på sin tur
             if (mp.isOnline) {
@@ -1605,6 +1811,16 @@
                 }
             }
 
+            // Om ett drag redan ligger i förhandsgranskning:
+            // Klick på samma målruta bekräftar draget direkt, annars avbryts förhandsgranskningen
+            if (previewMove) {
+                if (previewMove.to.r === r && previewMove.to.c === c) {
+                    confirmPreviewMove();
+                    return;
+                }
+                cancelPreviewMove(false);
+            }
+
             // 1. Om en ruta redan är vald och spelaren klickar på ett giltigt mål
             if (selectedSquare) {
                 const chosenMove = legalMovesForSelected.find(m => m.to.r === r && m.to.c === c);
@@ -1614,7 +1830,11 @@
                         openPromotionModal(game.turn);
                         return;
                     }
-                    executeLocalOrNetworkMove(selectedSquare, { r, c }, 'Q');
+                    if (previewModeEnabled) {
+                        setPreviewMove(selectedSquare, { r, c }, 'Q');
+                    } else {
+                        executeLocalOrNetworkMove(selectedSquare, { r, c }, 'Q');
+                    }
                     return;
                 }
             }
@@ -1643,6 +1863,8 @@
 
             selectedSquare = null;
             legalMovesForSelected = [];
+            historyViewIndex = null;
+            cancelPreviewMove(false);
 
             // Spela upp lämpligt ljudeffekt
             if (result.gameOver) sfx.play('gameover');
@@ -1659,7 +1881,8 @@
             renderBoard();
 
             if (game.gameOver) {
-                setTimeout(() => showGameOverModal(), 450);
+                // Ge den dramatiska schackmatt-animationen lite extra tid att synas innan modalen öppnas
+                setTimeout(() => showGameOverModal(), 950);
             }
         }
 
@@ -1754,28 +1977,45 @@
 
         function updateMoveHistory() {
             const moves = game.moveHistory;
-            moveCountBadgeEl.textContent = `${moves.length} drag`;
+            moveCountBadgeEl.textContent = `${moves.length}`;
 
             if (moves.length === 0) {
                 moveHistoryListEl.innerHTML = '<div class="text-gray-500 text-xs italic text-center py-8">Inga drag gjorda än</div>';
                 return;
             }
 
+            const activeMoveIdx = isViewingHistory() ? historyViewIndex : moves.length;
+
             let html = '';
             for (let i = 0; i < moves.length; i += 2) {
                 const moveNum = Math.floor(i / 2) + 1;
                 const whiteMove = moves[i]?.notation || '';
                 const blackMove = moves[i + 1]?.notation || '';
+                const whiteActive = activeMoveIdx === i + 1 ? 'bg-amber-500/25 text-amber-200 ring-1 ring-amber-400/50' : 'text-gray-100 hover:bg-gray-800';
+                const blackActive = activeMoveIdx === i + 2 ? 'bg-amber-500/25 text-amber-200 ring-1 ring-amber-400/50' : 'text-amber-200 hover:bg-gray-800';
+
                 html += `
                     <div class="grid grid-cols-12 items-center px-2 py-1 rounded-lg ${i % 4 === 0 ? 'bg-gray-900/40' : ''} text-xs">
                         <span class="col-span-2 text-gray-500 font-mono">${moveNum}.</span>
-                        <span class="col-span-5 font-semibold text-gray-100">${whiteMove}</span>
-                        <span class="col-span-5 font-semibold text-amber-200">${blackMove}</span>
+                        <button type="button" onclick="setHistoryView(${i + 1})" class="col-span-5 text-left px-1.5 py-0.5 rounded font-semibold transition ${whiteActive}">${whiteMove}</button>
+                        ${blackMove ? `<button type="button" onclick="setHistoryView(${i + 2})" class="col-span-5 text-left px-1.5 py-0.5 rounded font-semibold transition ${blackActive}">${blackMove}</button>` : '<span class="col-span-5"></span>'}
                     </div>
                 `;
             }
             moveHistoryListEl.innerHTML = html;
-            moveHistoryListEl.scrollTop = moveHistoryListEl.scrollHeight;
+            if (!isViewingHistory()) {
+                moveHistoryListEl.scrollTop = moveHistoryListEl.scrollHeight;
+            }
+        }
+
+        function updateHistoryNavButtons() {
+            const maxIdx = game.snapshots.length - 1;
+            const currentIdx = isViewingHistory() ? historyViewIndex : maxIdx;
+
+            document.getElementById('histFirstBtn').disabled = currentIdx <= 0;
+            document.getElementById('histPrevBtn').disabled = currentIdx <= 0;
+            document.getElementById('histNextBtn').disabled = currentIdx >= maxIdx;
+            document.getElementById('histLastBtn').disabled = currentIdx >= maxIdx;
         }
 
         /**
@@ -1800,8 +2040,13 @@
                     modal.classList.add('hidden');
                     modal.classList.remove('flex');
                     if (pendingPromotion) {
-                        executeLocalOrNetworkMove(pendingPromotion.from, pendingPromotion.to, choice);
+                        const { from, to } = pendingPromotion;
                         pendingPromotion = null;
+                        if (previewModeEnabled) {
+                            setPreviewMove(from, to, choice);
+                        } else {
+                            executeLocalOrNetworkMove(from, to, choice);
+                        }
                     }
                 });
             });
@@ -1874,6 +2119,8 @@
             game.reset();
             selectedSquare = null;
             legalMovesForSelected = [];
+            historyViewIndex = null;
+            cancelPreviewMove(false);
             document.getElementById('gameOverModal').classList.add('hidden');
             document.getElementById('gameOverModal').classList.remove('flex');
 
@@ -1884,16 +2131,59 @@
             renderBoard();
         }
 
-        // Hemlig tangentbordsgenväg 'Ö' / 'ö' för att aktivera/avaktivera Godmode
+        // Hemlig trigger 1: Klicka/tappa på "SCHACK"-logotypen i övre vänstra hörnet
+        document.getElementById('secretGodmodeHeaderTrigger').addEventListener('click', () => {
+            toggleGodmode();
+        });
+
+        // Hemlig trigger 2: Tangentbordsgenväg 'Ö' / 'ö' + kortkommandon för historik & förhandsgranskning
         document.addEventListener('keydown', (e) => {
             if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+
             if (e.key === 'ö' || e.key === 'Ö') {
-                godmodeEnabled = !godmodeEnabled;
-                recalculateGodmodeIfNeeded();
-                renderBoard();
-                showGodmodeToast(godmodeEnabled);
+                toggleGodmode();
+            } else if (e.key === 'ArrowLeft') {
+                const maxIdx = game.snapshots.length - 1;
+                const currentIdx = isViewingHistory() ? historyViewIndex : maxIdx;
+                if (currentIdx > 0) setHistoryView(currentIdx - 1);
+            } else if (e.key === 'ArrowRight') {
+                const maxIdx = game.snapshots.length - 1;
+                const currentIdx = isViewingHistory() ? historyViewIndex : maxIdx;
+                if (currentIdx < maxIdx) setHistoryView(currentIdx + 1);
+            } else if (e.key === 'Enter' && previewMove) {
+                e.preventDefault();
+                confirmPreviewMove();
+            } else if (e.key === 'Escape' && previewMove) {
+                e.preventDefault();
+                cancelPreviewMove(true);
             }
         });
+
+        // Toggle för Förhandsgranskningsläge / Bekräfta drag
+        document.getElementById('previewModeToggle').addEventListener('change', (e) => {
+            previewModeEnabled = e.target.checked;
+            if (!previewModeEnabled && previewMove) {
+                cancelPreviewMove(true);
+            }
+        });
+
+        document.getElementById('confirmPreviewBtn').addEventListener('click', () => confirmPreviewMove());
+        document.getElementById('cancelPreviewBtn').addEventListener('click', () => cancelPreviewMove(true));
+
+        // Navigeringspilar för draghistorik
+        document.getElementById('histFirstBtn').addEventListener('click', () => setHistoryView(0));
+        document.getElementById('histPrevBtn').addEventListener('click', () => {
+            const maxIdx = game.snapshots.length - 1;
+            const currentIdx = isViewingHistory() ? historyViewIndex : maxIdx;
+            setHistoryView(currentIdx - 1);
+        });
+        document.getElementById('histNextBtn').addEventListener('click', () => {
+            const maxIdx = game.snapshots.length - 1;
+            const currentIdx = isViewingHistory() ? historyViewIndex : maxIdx;
+            setHistoryView(currentIdx + 1);
+        });
+        document.getElementById('histLastBtn').addEventListener('click', () => setHistoryView(game.snapshots.length - 1));
+        document.getElementById('returnToLiveBtn').addEventListener('click', () => setHistoryView(game.snapshots.length - 1));
 
         // Eventlyssnare för knappar
         document.getElementById('soundToggleBtn').addEventListener('click', () => {
